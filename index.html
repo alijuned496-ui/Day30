@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8e8f0" />
+  <title>Day 30 — Until The Next November</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#573b55; --muted:#8b7187; --pink:#e9a9c5; --rose:#c9789e;
+      --lav:#c9b8e8; --cream:#fffaf7; --line:rgba(151,104,139,.19);
+      --shadow:0 22px 70px rgba(105,67,101,.13);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; min-height:100vh; color:var(--ink);
+      font-family:"DM Sans",sans-serif;
+      background:linear-gradient(135deg,#fff0f5 0%,#f4edff 48%,#fff7ef 100%);
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"";position:fixed;inset:0;pointer-events:none;opacity:.42;
+      background-image:radial-gradient(#fff 1px,transparent 1px);
+      background-size:24px 24px;z-index:-1;
+    }
+    button,textarea,input{font:inherit}
+    button{cursor:pointer}
+    .ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .floaty{position:absolute;bottom:-50px;opacity:0;animation:floatUp linear infinite;color:#d58db1}
+    @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.5}90%{opacity:.35}100%{transform:translateY(-115vh) rotate(35deg);opacity:0}}
+    .shell{position:relative;z-index:1;width:min(1040px,92vw);margin:auto;padding:24px 0 54px}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;color:#98758f;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase}
+    .topline span:last-child{letter-spacing:.08em}
+    .screen{display:none;animation:appear .65s ease both}
+    .screen.active{display:block}
+    @keyframes appear{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+    .paper{
+      position:relative;background:rgba(255,251,249,.88);border:1px solid rgba(255,255,255,.9);
+      border-radius:28px;box-shadow:var(--shadow);padding:clamp(24px,5vw,54px);
+      overflow:hidden;backdrop-filter:blur(10px);
+    }
+    .paper:after{content:"";position:absolute;inset:12px;border:1px solid var(--line);border-radius:20px;pointer-events:none}
+    .center{text-align:center}
+    .eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#ad7898;font-weight:700}
+    h1,h2,h3{font-family:"Playfair Display",serif;font-weight:600;line-height:1.16}
+    h1{font-size:clamp(2.5rem,7vw,5.3rem);margin:14px 0;color:#805875}
+    h2{font-size:clamp(2rem,5vw,3.3rem);margin:8px 0 14px}
+    h3{font-size:1.28rem;margin:0 0 8px}
+    p{line-height:1.85;color:#765f75}
+    .script{font-family:"Great Vibes",cursive;color:#bd7299;font-size:clamp(2rem,5vw,3.4rem)}
+    .flower{font-size:3rem;display:inline-block;animation:sway 3.5s ease-in-out infinite}
+    @keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+    .btn{
+      border:0;border-radius:999px;padding:14px 23px;background:linear-gradient(110deg,#d98fb2,#bda6df);
+      color:white;font-weight:700;box-shadow:0 10px 24px rgba(190,126,167,.24);
+      transition:transform .2s,filter .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px
+    }
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .btn.secondary{background:#fff;color:#956c8e;border:1px solid var(--line);box-shadow:none}
+    .btn.small{padding:10px 16px;font-size:.88rem}
+    .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+    .book{width:min(390px,85%);margin:30px auto 22px;min-height:205px;display:grid;place-items:center;
+      border-radius:12px 24px 24px 12px;background:linear-gradient(135deg,#f6d8e5,#e8ddf7);
+      box-shadow:inset 10px 0 0 rgba(176,119,157,.15),0 20px 40px rgba(126,87,127,.14);
+      transform:rotate(-1deg);position:relative}
+    .book:before{content:"";position:absolute;left:18px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6)}
+    .book-inner{padding:25px;text-align:center}
+    .book-inner strong{font-family:"Playfair Display",serif;font-size:1.8rem;color:#875b7c}
+    .tiny{font-size:.82rem;color:#a1849c}
+    .progress-wrap{height:7px;background:#f1e4ee;border-radius:99px;overflow:hidden;margin:18px 0 26px}
+    .progress{height:100%;width:100%;background:linear-gradient(90deg,#e5a3c1,#b9a4df);border-radius:99px}
+    .museum-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+    .memory-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:22px}
+    .memory-card{
+      min-height:112px;border:1px solid var(--line);border-radius:17px;padding:13px 8px;
+      background:linear-gradient(145deg,#fff,#fff4f8);color:var(--ink);text-align:center;
+      box-shadow:0 7px 18px rgba(115,76,110,.06);transition:.2s
+    }
+    .memory-card:hover{transform:translateY(-4px);border-color:#d9a7c4}
+    .memory-card .day{display:block;font-size:.68rem;letter-spacing:.13em;color:#b07c9e;font-weight:700}
+    .memory-card .emoji{display:block;font-size:1.45rem;margin:8px 0 5px}
+    .memory-card .name{display:block;font-size:.75rem;font-weight:700;line-height:1.35}
+    .memory-card.unwritten{background:rgba(255,255,255,.48);border-style:dashed;color:#a995a8}
+    .memory-card.unwritten .emoji{opacity:.55}
+    .note{background:#fff3f7;border-left:3px solid #d99cba;border-radius:0 13px 13px 0;padding:14px 17px;margin-top:20px;font-size:.9rem;color:#876c81;line-height:1.7}
+    .modal{position:fixed;inset:0;background:rgba(67,43,66,.38);display:none;place-items:center;padding:20px;z-index:10}
+    .modal.show{display:grid}
+    .modal-card{width:min(470px,100%);background:#fffaf8;border-radius:23px;padding:28px;box-shadow:var(--shadow);text-align:center;animation:appear .25s ease}
+    .modal-card p{margin-bottom:0}
+    .question-mark{font-size:2.5rem;margin:8px 0}
+    .mood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px auto 18px;max-width:720px}
+    .mood-card{position:relative;min-height:190px;border:1px solid rgba(174,128,164,.22);border-radius:22px;padding:20px 15px;
+      color:#684f68;text-align:center;background:linear-gradient(145deg,#fff,#fff2f7);box-shadow:0 9px 22px rgba(115,76,110,.07);
+      transition:transform .22s,border-color .22s,box-shadow .22s}
+    .mood-card:nth-child(2){background:linear-gradient(145deg,#fff,#f2edff)}
+    .mood-card:nth-child(3){background:linear-gradient(145deg,#fff,#fff5e9)}
+    .mood-card:nth-child(4){background:linear-gradient(145deg,#fff,#eef7f0)}
+    .mood-card:hover{transform:translateY(-4px)}
+    .mood-card.selected{border:2px solid #c77fa5;box-shadow:0 0 0 4px rgba(203,142,176,.14),0 12px 25px rgba(115,76,110,.1);transform:translateY(-3px)}
+    .mood-card .mood-emoji{display:block;font-size:2.7rem;margin-bottom:10px}
+    .mood-card strong{display:block;font-family:"Playfair Display",serif;font-size:1.16rem;margin-bottom:7px}
+    .mood-card span:last-child{font-size:.82rem;line-height:1.5;color:#8a7186}
+    .mood-card .chosen{position:absolute;right:12px;top:10px;font-size:.8rem;color:#b56f96;opacity:0}
+    .mood-card.selected .chosen{opacity:1}
+    .mood-reveal{display:none;max-width:650px;margin:20px auto 0;padding:21px 22px;border-radius:19px;background:rgba(255,255,255,.8);border:1px solid var(--line);animation:appear .45s ease}
+    .mood-reveal.show{display:block}
+    .mood-reveal h3{color:#966487}
+    .mood-reveal p{margin:8px 0 0}
+    .status{min-height:24px;font-size:.86rem;margin-top:12px;color:#9a6c8d}
+    .envelope-wrap{padding:28px 0 12px}
+    .envelope{
+      position:relative;width:min(340px,80vw);height:210px;margin:auto;
+      background:linear-gradient(145deg,#f0bfd3,#df9fbd);border-radius:9px 9px 15px 15px;
+      box-shadow:0 22px 42px rgba(143,89,124,.2);cursor:pointer;transition:transform .3s
+    }
+    .envelope:hover{transform:translateY(-4px)}
+    .envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(33deg,transparent 49.5%,#e8b0ca 50%),linear-gradient(-33deg,transparent 49.5%,#d98fb2 50%);border-radius:9px 9px 15px 15px}
+    .flap{position:absolute;inset:0 0 auto;height:58%;background:#f5cddd;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:2}
+    .seal{position:absolute;z-index:3;left:50%;top:48%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#b66f96;color:#fff;font-size:1.3rem;box-shadow:0 5px 12px #b77a9c}
+    .envelope.open .flap{transform:rotateX(180deg);z-index:0}
+    .envelope.open .seal{opacity:0;transition:opacity .3s}
+    .letter{display:none;max-width:740px;margin:26px auto 0;background:#fffdf8;border:1px solid #ead9c9;border-radius:8px;padding:clamp(24px,5vw,48px);box-shadow:0 14px 38px rgba(102,72,89,.1);text-align:left}
+    .letter.show{display:block;animation:appear .8s ease}
+    .letter p{font-size:1rem;line-height:2;color:#70596c;white-space:pre-line}
+    .letter .signoff{text-align:right;font-family:"Great Vibes",cursive;font-size:2.2rem;color:#b87499}
+    .sky{
+      min-height:520px;border-radius:28px;overflow:hidden;position:relative;
+      background:radial-gradient(ellipse at 50% 120%,#8b719f 0%,#51466f 42%,#292d50 100%);
+      color:#fff;padding:clamp(32px,7vw,75px) 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+      box-shadow:var(--shadow)
+    }
+    .sky:before{content:"";position:absolute;inset:0;opacity:.75;background-image:radial-gradient(white 1px,transparent 1.5px),radial-gradient(#e9c6e3 1px,transparent 1.5px);background-size:57px 57px,91px 91px;background-position:0 0,23px 30px;animation:twinkle 5s ease-in-out infinite alternate}
+    @keyframes twinkle{from{opacity:.35}to{opacity:.9}}
+    .sky>*{position:relative;z-index:1}
+    .sky h2{color:#fff;font-size:clamp(2.2rem,6vw,4.3rem)}
+    .sky p{color:#f0e5f2;max-width:670px}
+    .dandelion{font-size:2rem;letter-spacing:1.2rem;animation:drift 7s ease-in-out infinite alternate}
+    @keyframes drift{to{transform:translateX(28px) translateY(-8px)}}
+    .final-mark{font-family:"Playfair Display",serif;font-size:2.4rem;color:#ffd7e8;margin-top:22px;animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{50%{transform:scale(1.08);text-shadow:0 0 25px #ffc3df}}
+    .footer{text-align:center;color:#a68ba1;font-size:.75rem;margin-top:22px}
+    .owner-panel{margin-top:30px;border-top:1px solid var(--line);padding-top:20px}
+    .owner-panel summary{cursor:pointer;color:#a17a98;font-size:.8rem}
+    .owner-box{display:none;text-align:left;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}
+    .owner-box.show{display:block}
+    .owner-box input{width:100%;padding:12px;border:1px solid #e5cbdc;border-radius:10px;margin:6px 0 10px}
+    .response-item{background:#fff6fa;border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap;line-height:1.6;font-size:.9rem}
+    @media(max-width:720px){.memory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.topline{font-size:.65rem}.paper{border-radius:22px}}
+    @media(max-width:520px){.mood-grid{gap:10px}.mood-card{min-height:170px;padding:17px 10px}.mood-card strong{font-size:1.02rem}}
+    @media(max-width:390px){.memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.memory-card{min-height:100px}.mood-grid{grid-template-columns:1fr}.mood-card{min-height:140px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <main class="shell">
+    <div class="topline"><span>November Is Hers</span><span>Day 30 · The final chapter</span></div>
+
+    <section class="screen active" id="opening">
+      <div class="paper center">
+        <div class="eyebrow">A little book of November memories</div>
+        <div class="book"><div class="book-inner"><div class="flower">🌷</div><strong>Until The Next November</strong><div class="tiny">A chapter made with love</div></div></div>
+        <h1>Heyyy Anshikaaa!! 💗</h1>
+        <p>Sooo... here we are. Day 30!! 😭💌<br>
+          Can u believe we've reached the last page of our little November journey?<br>
+          Thirty days, so many surprises, so many little efforts nd one person who made this entire month worth creating.<br>
+          But before we close this little book, there's one last thing I wanna ask u... 👀💗</p>
+        <div class="actions"><button class="btn" onclick="go('museum')">Open our final page ✨</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="museum">
+      <div class="paper">
+        <div class="museum-head">
+          <div><div class="eyebrow">Chapter one · All the little pages</div><h2>The November Memory Museum 📖</h2></div>
+          <div class="tiny">30 days · one little journey</div>
+        </div>
+        <p>Every card is a tiny doorway back into November. Tap a day to open its page.</p>
+        <div class="progress-wrap"><div class="progress"></div></div>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <div class="note">The museum follows the recovered title list. Days 13, 14, 20, 22 and 26 remain unconfirmed; the postcard experience (Day 22) and wishes-to-the-universe page (Day 26) are noted without inventing titles.</div>
+        <div class="note"><strong>Special experience · Project 11:11 — The Wishing Hour ✨</strong><br>A special November experience, listed separately from the Day 11 title.</div>
+        <div class="actions"><button class="btn" onclick="go('question')">Pick ur November mood 🎀</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="question">
+      <div class="paper">
+        <div class="center">
+          <div class="eyebrow">Chapter two · Her November mood</div>
+          <div class="question-mark">🎀</div>
+          <h2>Pick Your November Mood</h2>
+          <p>Okayyy Anshikaaa!! We've had 30 days full of surprises, memories, games and little moments. 💗<br>
+            Now tell meee… which one describes your November mood the besttt? 👀</p>
+          <p class="tiny">Tap the card that feels the most like you. You can change your choice anytime.</p>
+        </div>
+
+        <div class="mood-grid" role="group" aria-label="Choose your November mood">
+          <button class="mood-card" type="button" data-mood="princess" onclick="chooseMood('princess')">
+            <span class="chosen">✓ Selected</span>
+            <span class="mood-emoji">👑</span>
+            <strong>The Birthday Princess</strong>
+            <span>I loved being celebrated!</span>
+          </button>
+          <button class="mood-card" type="button" data-mood="dreamer" onclick="chooseMood('dreamer')">
+            <span class="chosen">✓ Selected</span>
+            <span class="mood-emoji">🌙</span>
+            <strong>The Dreamer</strong>
+            <span>I loved the magical moments!</span>
+          </button>
+          <button class="mood-card" type="button" data-mood="memory" onclick="chooseMood('memory')">
+            <span class="chosen">✓ Selected</span>
+            <span class="mood-emoji">📸</span>
+            <strong>The Memory Keeper</strong>
+            <span>I loved collecting memories!</span>
+          </button>
+          <button class="mood-card" type="button" data-mood="chaos" onclick="chooseMood('chaos')">
+            <span class="chosen">✓ Selected</span>
+            <span class="mood-emoji">🎉</span>
+            <strong>The Little Chaos</strong>
+            <span>I loved all the fun and craziness!</span>
+          </button>
+        </div>
+
+        <div class="mood-reveal" id="moodReveal" aria-live="polite">
+          <div class="eyebrow">A tiny message for you 💌</div>
+          <h3 id="moodTitle">Your November mood</h3>
+          <p id="moodMessage"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="moodContinue" onclick="go('letterScreen')" style="display:none">Okayyy, one last page now 💌</button>
+          <button class="btn secondary" onclick="go('museum')">Back to memories</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="letterScreen">
+      <div class="paper center">
+        <div class="eyebrow">Chapter three · A little letter</div>
+        <h2>An envelope for Anshika 💌</h2>
+        <p>One last page, written just for u.</p>
+        <div class="envelope-wrap">
+          <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the final letter" onclick="openLetter()">
+            <div class="flap"></div><div class="seal">♥</div>
+          </div>
+        </div>
+        <button class="btn" id="openLetterBtn" onclick="openLetter()">Open ur last letter 💌</button>
+        <article class="letter" id="letter">
+          <div class="script">For Anshika...</div>
+          <p>Heyyy Anshikaaa!! 💗
+
+And just like that, our November journey reaches its last pageee.
+
+I started this little month with one simple thought: I wanted to make u feel celebrated, appreciated nd reminded of how special u are.
+
+I hope somewhere between all these surprises, I managed to give u a few moments that made u genuinely happy.
+
+I know a webpage, a letter, a little animation or even thirty days of surprises can never explain everything someone means.
+
+But each little thing was my way of saying that I notice u, I appreciate the person u are, nd I hope u never stop being excited about the things that make u YOU.
+
+Keep growing, keep exploring, keep choosing ur dreams. I hope the coming days bring u beautiful opportunities, peaceful moments, lovely people nd countless reasons to smile.
+
+And Anshika, this may be the end of this month but not the reminder of making u feel special on ordinary days baybee... 💗
+
+Love yu veryyy muchhhh!! 💋💗🌷</p>
+          <div class="signoff">Until next time 💗</div>
+        </article>
+        <div class="actions" id="letterContinue" style="display:none"><button class="btn" onclick="go('ending')">Turn the final page 🌙</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="ending">
+      <div class="sky">
+        <div class="eyebrow" style="color:#e8c5dd">The last page of November</div>
+        <div class="dandelion">✧ · ✦ · ✧</div>
+        <h2>November Is Hers. 💗</h2>
+        <p>Thirty little days. Countless little efforts. One beautiful chapter.<br>
+          November may be ending, but this isn't the end of making u feel special.<br>
+          Here's to more birthdays, more memories, more dreams, nd hopefully many more Novembers together.<br>
+          Until the next November, Anshikaaa. 🌙💗</p>
+        <div class="final-mark">143% 💗</div>
+      </div>
+      <div class="footer">Made with care · November 2026</div>
+    </section>
+    <div class="footer">November Is Hers · A little corner of the universe 🌷</div>
+  </main>
+
+  <div class="modal" id="memoryModal" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+    <div class="modal-card">
+      <div class="flower">🌸</div><div class="eyebrow" id="memoryDay"></div>
+      <h3 id="memoryTitle"></h3><p id="memoryDescription"></p>
+      <div class="actions"><button class="btn small" onclick="closeMemory()">Close page</button></div>
+    </div>
+  </div>
+  <script>
+    const memories = {
+      1:{title:"A Little Surprise 💝",emoji:"💝",description:"A little surprise to begin November Is Hers."},
+      2:{title:"Five Little Things About You 💌",emoji:"💌",description:"Five little things worth celebrating about Anshika."},
+      3:{title:"Us by the Numbers 📊",emoji:"📊",description:"A little collection of numbers from the story we share."},
+      4:{title:"The Anshika Experience 🎮",emoji:"🎮",description:"An interactive experience made around Anshika."},
+      5:{title:"The Daily Anshika 📰",emoji:"📰",description:"A special little edition of the daily news, starring Anshika."},
+      6:{title:"The Anshika Museum 🏛️",emoji:"🏛️",description:"A museum made to celebrate the many things that make Anshika, Anshika."},
+      7:{title:"BTS: Out of This World 💜",emoji:"💜",description:"A journey into a universe filled with music, purple lights and the seven stars she loves."},
+      8:{title:"The Anshika Multiverse 🌌",emoji:"🌌",description:"Six portals into different sides of Anshika's universe."},
+      9:{title:"The Anshika Cinematic Universe 🎬",emoji:"🎬",description:"A cinematic chapter celebrating Anshika's story."},
+      10:{title:"The Anshika Awards 🏆",emoji:"🏆",description:"A private award ceremony where Anshika is the guest of honour."},
+      11:{title:"The Anshika Quest 🗝️",emoji:"🗝️",description:"The Anshika Quest. A separate special experience from this month was Project 11:11 — The Wishing Hour ✨."},
+      12:{title:"Anshika FM 📻",emoji:"📻",description:"A radio-inspired chapter dedicated to Anshika."},
+      13:{title:"Not finalized",emoji:"✧",description:"The title and details for this day were not finalized in the recovered plan."},
+      14:{title:"Not finalized",emoji:"✧",description:"The title and details for this day were not finalized in the recovered plan."},
+      15:{title:"The Anshika Cake Celebration 🎂",emoji:"🎂",description:"A birthday celebration made of cake, little moments and lots of love."},
+      16:{title:"The Anshika Game Show 🎤",emoji:"🎤",description:"A game-show-style chapter made for Anshika."},
+      17:{title:"The Anshika Escape Room 🔐",emoji:"🔐",description:"A mystery to solve, clues to collect and rooms to unlock."},
+      18:{title:"The Anshika Post Office 💌",emoji:"💌",description:"A post office filled with little letters and messages."},
+      19:{title:"A Day Fit for a Princess 👑",emoji:"👑",description:"A day dedicated to the princess of this November story."},
+      20:{title:"Not confirmed",emoji:"✧",description:"The title and details for this day have not been confirmed."},
+      21:{title:"Photo Collection 📸",emoji:"📸",description:"A little treasure hunt through photographs and memories."},
+      22:{title:"Not confirmed",emoji:"✧",description:"This day involved the postcard experience; its final title has not been confirmed."},
+      23:{title:"Birthday Eve 🌙",emoji:"🌙",description:"The night before the birthday, full of anticipation."},
+      24:{title:"3D Adventure ✨",emoji:"✨",description:"A little 3D world to explore, with its own scenes and surprises."},
+      25:{title:"Twelve Wishes 💗",emoji:"💗",description:"Twelve wishes for the days and dreams ahead."},
+      26:{title:"Not confirmed",emoji:"✧",description:"This day involved the wishes-to-the-universe page; its final title has not been confirmed."},
+      27:{title:"Dear Universe 🌌",emoji:"🌌",description:"A tiny corner of the universe where wishes could be left behind."},
+      28:{title:"BORAHAE — BTS Concert 💜",emoji:"💜",description:"A purple-lit concert chapter celebrating the music and performances she loves."},
+      29:{title:"A Little Hug Before Goodbye 🧸",emoji:"🧸",description:"A soft little pause before the final chapter."},
+      30:{title:"Until The Next November 🌷",emoji:"🌷",description:"The final page of the November journey, with one last little surprise."}
+    };
+    const grid = document.getElementById("memoryGrid");
+    for(let day=1;day<=30;day++){
+      const m=memories[day],btn=document.createElement("button");
+      btn.className="memory-card"+(m?"":" unwritten");
+      btn.innerHTML=`<span class="day">DAY ${String(day).padStart(2,"0")}</span><span class="emoji">${m?m.emoji:"✧"}</span><span class="name">${m?m.title:"A page from November"}</span>`;
+      btn.addEventListener("click",()=>showMemory(day));
+      grid.appendChild(btn);
+    }
+    function showMemory(day){
+      const m=memories[day];
+      document.getElementById("memoryDay").textContent=`November · Day ${day}`;
+      document.getElementById("memoryTitle").textContent=m?m.title:"This page is waiting";
+      document.getElementById("memoryDescription").textContent=m?m.description:"The exact title and details for this day weren't part of the final Day 30 brief, so this page has been left open for its real memory.";
+      document.getElementById("memoryModal").classList.add("show");
+    }
+    window.closeMemory=()=>document.getElementById("memoryModal").classList.remove("show");
+    window.go=id=>{
+      document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    const moodMessages = {
+      princess: {
+        title: "Heheee, our birthday princess!! 👑",
+        message: "I KNEW you deserved to be celebrated in every little wayyy. I hope this month reminded you that you deserve happiness, kind moments and all the lovely things life has waiting for you. 💗"
+      },
+      dreamer: {
+        title: "A little dreamer in her own universe 🌙",
+        message: "Then I hope November gave you a few magical moments to keep close. Keep dreaming big, Anshikaaa — there's so much beautiful stuff ahead of you, and I hope you get to experience it all. ✨"
+      },
+      memory: {
+        title: "The keeper of all the little moments 📸",
+        message: "Awww, then I hope a few of these pages become memories you can look back on and smile at. Sometimes the tiniest moments end up meaning the most. 🌷"
+      },
+      chaos: {
+        title: "Heheee, I KNEW ITTT!! 🎉",
+        message: "A little chaos, a lot of laughter, random surprises and absolutely no boring moments. That's our Anshikaaa!! Never lose that fun, unpredictable spark of yours. 💗"
+      }
+    };
+    window.chooseMood = mood => {
+      const chosen = moodMessages[mood];
+      if (!chosen) return;
+      document.querySelectorAll(".mood-card").forEach(card => {
+        const active = card.dataset.mood === mood;
+        card.classList.toggle("selected", active);
+        card.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      document.getElementById("moodTitle").textContent = chosen.title;
+      document.getElementById("moodMessage").textContent = chosen.message;
+      document.getElementById("moodReveal").classList.add("show");
+      document.getElementById("moodContinue").style.display = "inline-flex";
+    };
+    window.openLetter=()=>{
+      document.getElementById("envelope").classList.add("open");
+      document.getElementById("letter").classList.add("show");
+      document.getElementById("openLetterBtn").style.display="none";
+      document.getElementById("letterContinue").style.display="flex";
+    };
+    document.getElementById("envelope").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openLetter();}});
+    const ambient=document.getElementById("ambient");
+    const symbols=["♡","✧","🌸","✦","♡","✿"];
+    for(let i=0;i<18;i++){
+      const el=document.createElement("span");el.className="floaty";el.textContent=symbols[i%symbols.length];
+      el.style.left=(Math.random()*100)+"%";el.style.animationDuration=(12+Math.random()*15)+"s";
+      el.style.animationDelay=(-Math.random()*20)+"s";el.style.fontSize=(12+Math.random()*17)+"px";ambient.appendChild(el);
+    }
+    document.querySelectorAll(".modal").forEach(modal=>modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("show");}));
+  </script>
+</body>
+</html>
